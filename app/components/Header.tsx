@@ -46,7 +46,7 @@ export default function Header() {
       </nav>
 
       {/* Center: Title */}
-      <div style={{ fontWeight: "bold" }}>Title</div>
+      <div style={{ fontWeight: "bold" }}>Web App</div>
 
       {/* Right: Student No., Theme Toggle & Hamburger */}
       <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
