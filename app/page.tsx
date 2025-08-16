@@ -1,5 +1,5 @@
 "use client";
-import Header from "../app/components/header"; // import your reusable Header
+import Header from "../app/components/Header"; // import your reusable Header
 
 export default function AboutPage() {
   return (
