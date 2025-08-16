@@ -1,9 +1,29 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 export default function AboutPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [theme, setTheme] = useState("light");
+
+  // Load theme from localStorage on first render
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("theme");
+    if (savedTheme) {
+      setTheme(savedTheme);
+      document.body.style.background = savedTheme === "dark" ? "#111" : "#fff";
+      document.body.style.color = savedTheme === "dark" ? "#fff" : "#000";
+    }
+  }, []);
+
+  // Toggle theme
+  const toggleTheme = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    setTheme(newTheme);
+    localStorage.setItem("theme", newTheme);
+    document.body.style.background = newTheme === "dark" ? "#111" : "#fff";
+    document.body.style.color = newTheme === "dark" ? "#fff" : "#000";
+  };
 
   return (
     <>
@@ -14,8 +34,8 @@ export default function AboutPage() {
           justifyContent: "space-between",
           alignItems: "center",
           padding: "10px 20px",
-          background: "#222",
-          color: "#fff",
+          background: theme === "dark" ? "#222" : "#eee",
+          color: theme === "dark" ? "#fff" : "#000",
         }}
       >
         {/* Left: Navigation */}
@@ -30,11 +50,21 @@ export default function AboutPage() {
         {/* Center: Title */}
         <div style={{ fontWeight: "bold" }}>Title</div>
 
-        {/* Right: Student No. & Hamburger */}
+        {/* Right: Student No., Theme Switch, Hamburger */}
         <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
           <span>22284386</span>
 
-          {/* Hamburger menu for small screens */}
+          {/* Dark Mode Toggle */}
+          <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
+            <input
+              type="checkbox"
+              checked={theme === "dark"}
+              onChange={toggleTheme}
+            />
+            Dark Mode
+          </label>
+
+          {/* Hamburger menu */}
           <div
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             style={{
@@ -48,7 +78,7 @@ export default function AboutPage() {
               style={{
                 width: "20px",
                 height: "2px",
-                background: "#fff",
+                background: theme === "dark" ? "#fff" : "#000",
                 transform: isMenuOpen
                   ? "rotate(45deg) translate(3px, 3px)"
                   : "none",
@@ -59,7 +89,7 @@ export default function AboutPage() {
               style={{
                 width: "20px",
                 height: "2px",
-                background: "#fff",
+                background: theme === "dark" ? "#fff" : "#000",
                 opacity: isMenuOpen ? 0 : 1,
                 transition: "0.3s",
               }}
@@ -68,7 +98,7 @@ export default function AboutPage() {
               style={{
                 width: "20px",
                 height: "2px",
-                background: "#fff",
+                background: theme === "dark" ? "#fff" : "#000",
                 transform: isMenuOpen
                   ? "rotate(-45deg) translate(3px, -3px)"
                   : "none",
@@ -92,12 +122,10 @@ export default function AboutPage() {
 
         <section style={{ marginTop: "20px" }}>
           <h2>How to Use This Website</h2>
-          <p>
-            This short video demonstrates how to navigate and use all the
-            features of the site.
-          </p>
-
-          <h3 style={{ color: "red" }}>Finish video before submitting!!</h3>
+          <p>This short video demonstrates how to navigate and use all the features of the site.</p>
+          <h3 style={{ color: theme === "dark" ? "#f88" : "red" }}>
+            Finish video before submitting!!
+          </h3>
 
           <video
             width="640"
