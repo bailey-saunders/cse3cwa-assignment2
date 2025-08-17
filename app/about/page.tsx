@@ -1,5 +1,6 @@
 "use client";
-import Header from "../components/Header"; // import your reusable Header
+import Header from "../components/Header";
+import Footer from "../components/Footer";
 
 export default function AboutPage() {
   return (
@@ -28,6 +29,7 @@ export default function AboutPage() {
           </video>
         </section>
       </main>
+      <Footer />
     </>
   );
 }
