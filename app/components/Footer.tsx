@@ -6,10 +6,12 @@ export default function Footer() {
   const currentDate = new Date().toLocaleDateString();
 
   return (
-    <footer className="w-full bg-gray-100 dark:bg-gray-900 text-center py-4 mt-10 border-t">
-      <p className="text-sm text-gray-600 dark:text-gray-300">
-        © {currentYear} | Student Name: <b>Your Name</b> | Student Number: <b>12345678</b> | Date: {currentDate}
-      </p>
-    </footer>
+      <footer className="w-full text-center py-4">
+        <p className="text-sm">
+          © {currentYear} | Student Name: <b>Bailey Saunders</b> | Student Number:{" "}
+          <b>22284386</b> | Date: {currentDate}
+        </p>
+      </footer>
   );
 }
+//e
