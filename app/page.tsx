@@ -1,7 +1,7 @@
 "use client";
 import Header from "../app/components/Header";
 import Footer from "../app/components/Footer";
-import { useState, useEffect } from "react";
+import { useState, useEffect, JSXElementConstructor, ReactElement, ReactNode, ReactPortal } from "react";
 
 export default function TabsBuilder() {
   // Load from localStorage OR default to one tab
@@ -33,7 +33,7 @@ export default function TabsBuilder() {
 
   const removeTab = (index: number) => {
     if (tabs.length > 1) {
-      const newTabs = tabs.filter((_, i) => i !== index);
+      const newTabs = tabs.filter((_: { label: string; content: string }, i: number) => i !== index);
       setTabs(newTabs);
       setActiveIndex(0);
     }
@@ -89,7 +89,7 @@ export default function TabsBuilder() {
   <div class="tab-bar">
     ${tabs
       .map(
-        (t, i) => `
+        (t: { label: string; content: string }, i: number) => `
         <div class="tab" onclick="showTab(${i})">${i + 1}. ${t.label}</div>
       `
       )
@@ -102,7 +102,7 @@ export default function TabsBuilder() {
   </div>
 
   <script>
-    const contents = ${JSON.stringify(tabs.map((t) => t.content))};
+    const contents = ${JSON.stringify(tabs.map((t: { label: string; content: string }) => t.content))};
 
     function showTab(i) {
       document.getElementById("tab-content").innerHTML = contents[i];
@@ -145,7 +145,7 @@ export default function TabsBuilder() {
             </button>
           )}
           <ul>
-            {tabs.map((tab, i) => (
+            {tabs.map((tab: { label: string; content: string }, i: number) => (
               <li
                 key={i}
                 style={{ cursor: "pointer", fontWeight: i === activeIndex ? "bold" : "normal" }}
