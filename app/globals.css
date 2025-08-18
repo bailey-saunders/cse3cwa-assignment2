@@ -35,3 +35,15 @@ html, body {
 main {
   flex: 1;
 }
+
+.button {
+  border: 1px solid #ccc;
+  padding: 5px 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.button:hover {
+  background: #f0f0f0;
+}

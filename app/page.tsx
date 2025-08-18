@@ -1,23 +1,35 @@
 "use client";
 import Header from "../app/components/Header";
 import Footer from "../app/components/Footer";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function TabsBuilder() {
-  const [tabs, setTabs] = useState([{ label: "Tab 1", content: "" }]);
+  // Load from localStorage OR default to one tab
+  const [tabs, setTabs] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("tabs");
+      return saved ? JSON.parse(saved) : [{ label: "Tab 1", content: "" }];
+    }
+    return [{ label: "Tab 1", content: "" }];
+  });
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [output, setOutput] = useState("");
+
+  // Save to localStorage whenever tabs change
+  useEffect(() => {
+    localStorage.setItem("tabs", JSON.stringify(tabs));
+  }, [tabs]);
 
   const addTab = () => {
     if (tabs.length < 15) {
       const name = prompt("Enter a name for the new tab:", `Tab ${tabs.length + 1}`);
-      if (!name) return; // If user cancels or leaves blank, don't add
+      if (!name) return;
 
       setTabs([...tabs, { label: name, content: "" }]);
       setActiveIndex(tabs.length);
     }
   };
-
 
   const removeTab = (index: number) => {
     if (tabs.length > 1) {
@@ -32,6 +44,7 @@ export default function TabsBuilder() {
     newTabs[activeIndex][key] = value;
     setTabs(newTabs);
   };
+
   const currentYear = new Date().getFullYear();
   const currentDate = new Date().toLocaleDateString();
 
@@ -111,17 +124,26 @@ export default function TabsBuilder() {
   return (
     <>
       <Header />
-      
+
       <main style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "20px", padding: "20px" }}>
         {/* Box 1: Tab Manager */}
         <div style={{ border: "1px solid #ccc", padding: "10px" }}>
           <h3>Tabs</h3>
           <button
-          
-          style={{ border: "1px solid #ccc", padding: "5px 10px", marginBottom: "10px" }}
-               onClick={addTab}>+ Add Tab</button>
-               
-          {tabs.length > 1 && <button onClick={() => removeTab(activeIndex)}>- Remove Tab</button>}
+            style={{ border: "1px solid #ccc", padding: "5px 10px", marginBottom: "10px" }}
+            onClick={addTab}
+          >
+            + Add Tab
+          </button>
+
+          {tabs.length > 1 && (
+            <button
+              style={{ border: "1px solid #ccc", padding: "5px 10px", marginBottom: "10px", marginLeft: "5px" }}
+              onClick={() => removeTab(activeIndex)}
+            >
+              - Remove Tab
+            </button>
+          )}
           <ul>
             {tabs.map((tab, i) => (
               <li
@@ -156,15 +178,20 @@ export default function TabsBuilder() {
         {/* Box 3: Output */}
         <div style={{ border: "1px solid #ccc", padding: "10px" }}>
           <h3>Output</h3>
-          <button style={{ border: "1px solid #ccc", padding: "5px 10px", marginBottom: "10px" }} onClick={generateOutput}>Generate Code</button>
+          <button
+            style={{ border: "1px solid #ccc", padding: "5px 10px", marginBottom: "10px" }}
+            onClick={generateOutput}
+          >
+            Generate Code
+          </button>
           <textarea
             value={output}
             readOnly
             style={{ width: "100%", height: "400px", marginTop: "10px", fontFamily: "monospace" }}
           />
         </div>
-
       </main>
+
       <Footer />
     </>
   );
