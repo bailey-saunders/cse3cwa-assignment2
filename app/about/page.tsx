@@ -15,9 +15,9 @@ export default function AboutPage() {
         <section style={{ marginTop: "20px" }}>
           <h2>How to Use This Website</h2>
           <p>This short video demonstrates how to navigate and use all the features of the site.</p>
-
-          <h1>Finish video before submitting!!</h1>
-
+          <br />
+          <h1>There is a brief pause in the video towards the end, this is just because of privacy reasons while saving the HTML file.</h1>
+          <br />
           <video
             width="640"
             height="360"
