@@ -1,31 +1,35 @@
 "use client";
 import Header from "../app/components/Header";
 import Footer from "../app/components/Footer";
+import Converter from "../app/components/Converter";
 import { useState, useEffect } from "react";
 
 export default function TabsBuilder() {
-  // Load from localStorage OR default to one tab
-  const [tabs, setTabs] = useState(() => {
+  const [tabs, setTabs] = useState<Tab[]>(() => {
     if (typeof window !== "undefined") {
       const saved = localStorage.getItem("tabs");
-      return saved ? JSON.parse(saved) : [{ label: "Tab 1", content: "" }];
+      return saved ? JSON.parse(saved) : [{ label: "Tab 1", content: "" }]; // read tabs and content from localStorage when returning to the page / reloading
     }
     return [{ label: "Tab 1", content: "" }];
   });
 
-  const [activeIndex, setActiveIndex] = useState(0);
+  type Tab = {  // Define the structure of a tab to avoid TypeScript errors
+  label: string;
+  content: string;
+  };
+
+  const [activeIndex, setActiveIndex] = useState(0); // State to track the currently active tab
   const [output, setOutput] = useState("");
 
-  // Save to localStorage whenever tabs change
-  useEffect(() => {
+  useEffect(() => { // Save tabs to localStorage whenever they change
     localStorage.setItem("tabs", JSON.stringify(tabs));
   }, [tabs]);
 
-  const addTab = () => {
-    if (tabs.length < 15) {
+  // Function to add a new tab 
+  const addTab = () => { 
+    if (tabs.length < 15) { //
       const name = prompt("Enter a name for the new tab:", `Tab ${tabs.length + 1}`);
       if (!name) return;
-
       setTabs([...tabs, { label: name, content: "" }]);
       setActiveIndex(tabs.length);
     }
@@ -33,100 +37,25 @@ export default function TabsBuilder() {
 
   const removeTab = (index: number) => {
     if (tabs.length > 1) {
-      const newTabs = tabs.filter((_, i) => i !== index);
+      const newTabs = tabs.filter((_: { label: string; content: string }, i: number) => i !== index);
       setTabs(newTabs);
       setActiveIndex(0);
     }
   };
 
+  
   const updateTab = (key: "label" | "content", value: string) => {
     const newTabs = [...tabs];
     newTabs[activeIndex][key] = value;
     setTabs(newTabs);
   };
 
-  const currentYear = new Date().getFullYear();
-  const currentDate = new Date().toLocaleDateString();
-
-  // Generate output code
-  const generateOutput = () => {
-    const html = `
-<!DOCTYPE html>
-<html>
-<head>
-  <style>
-    /* Tab bar */
-    .tab-bar {
-      display: flex;
-      border-bottom: 1px solid #ccc;
-      margin-bottom: 1em;
-    }
-    .tab {
-      padding: 8px 15px;
-      border: 1px solid #ccc;
-      border-bottom: none;
-      background: #f1f1f1;
-      cursor: pointer;
-      margin-right: 2px;
-      border-top-left-radius: 5px;
-      border-top-right-radius: 5px;
-    }
-    .tab.active {
-      background: white;
-      font-weight: bold;
-    }
-    /* Content area */
-    .tab-content {
-      border: 1px solid #ccc;
-      padding: 15px;
-      border-radius: 0 5px 5px 5px;
-      background: white;
-    }
-  </style>
-</head>
-<body>
-  <!-- Tabs -->
-  <div class="tab-bar">
-    ${tabs
-      .map(
-        (t, i) => `
-        <div class="tab" onclick="showTab(${i})">${i + 1}. ${t.label}</div>
-      `
-      )
-      .join("")}
-  </div>
-
-  <!-- Tab Content -->
-  <div id="tab-content" class="tab-content">
-    ${tabs[0].content}
-  </div>
-
-  <script>
-    const contents = ${JSON.stringify(tabs.map((t) => t.content))};
-
-    function showTab(i) {
-      document.getElementById("tab-content").innerHTML = contents[i];
-
-      document.querySelectorAll(".tab").forEach((tab, idx) => {
-        tab.classList.toggle("active", idx === i);
-      });
-    }
-
-    // Make the first tab active on load
-    document.querySelectorAll(".tab")[0].classList.add("active");
-  </script>
-</body>
-</html>
-    `;
-    setOutput(html);
-  };
-
   return (
     <>
       <Header />
-
+        {/* Area for all three generator boxes */}
       <main style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "20px", padding: "20px" }}>
-        {/* Box 1: Tab Manager */}
+
         <div style={{ border: "1px solid #ccc", padding: "10px" }}>
           <h3>Tabs</h3>
           <button
@@ -145,7 +74,7 @@ export default function TabsBuilder() {
             </button>
           )}
           <ul>
-            {tabs.map((tab, i) => (
+            {tabs.map((tab: Tab, i: number) => (
               <li
                 key={i}
                 style={{ cursor: "pointer", fontWeight: i === activeIndex ? "bold" : "normal" }}
@@ -155,9 +84,10 @@ export default function TabsBuilder() {
               </li>
             ))}
           </ul>
+
         </div>
 
-        {/* Box 2: Tab Editor */}
+        {/* Tab editor */}
         <div style={{ border: "1px solid #ccc", padding: "10px" }}>
           <h3>Edit Tab</h3>
           <input
@@ -175,21 +105,8 @@ export default function TabsBuilder() {
           />
         </div>
 
-        {/* Box 3: Output */}
-        <div style={{ border: "1px solid #ccc", padding: "10px" }}>
-          <h3>Output</h3>
-          <button
-            style={{ border: "1px solid #ccc", padding: "5px 10px", marginBottom: "10px" }}
-            onClick={generateOutput}
-          >
-            Generate Code
-          </button>
-          <textarea
-            value={output}
-            readOnly
-            style={{ width: "100%", height: "400px", marginTop: "10px", fontFamily: "monospace" }}
-          />
-        </div>
+        {/* tab converter box */}
+        <Converter tabs={tabs} setOutput={setOutput} output={output} />
       </main>
 
       <Footer />

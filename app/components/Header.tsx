@@ -1,13 +1,37 @@
 "use client";
-import { useState, useEffect } from "react";
-import Link from "next/link";
+import { useState, useEffect } from "react"; // Importing useState and useEffect hooks from React
+import { useRouter, usePathname } from "next/navigation"; // Importing useRouter and usePathname from Next.js for navigation
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [theme, setTheme] = useState("light");
+ // Initializing state for menu visibility and theme
 
+ // Using Next.js router and pathname for navigation
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const savePage = (path: string) => {
+    document.cookie = `lastPage=${path}; path=/; max-age=31536000`;
+    router.push(path);
+  };
+
+  //Always restore last visited page (except if already on it)
   useEffect(() => {
-    // Always start with light mode
+    const cookie = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("lastPage="));
+
+    if (cookie) {
+      const lastPage = cookie.split("=")[1];
+      if (lastPage && lastPage !== pathname) {
+        router.push(lastPage);
+      }
+    }
+  }, [pathname, router]);
+
+  // theme (light mode default)
+  useEffect(() => {
     document.body.style.background = "#fff";
     document.body.style.color = "#000";
 
@@ -18,7 +42,7 @@ export default function Header() {
       document.body.style.color = savedTheme === "dark" ? "#fff" : "#000";
     }
   }, []);
-
+// this just toggles the theme between light and dark modes
   const toggleTheme = () => {
     const newTheme = theme === "light" ? "dark" : "light";
     setTheme(newTheme);
@@ -31,19 +55,15 @@ export default function Header() {
     <header
       style={{
         display: "flex",
-        flexDirection: "column", // stack title above nav
+        flexDirection: "column",
         alignItems: "center",
         padding: "10px 20px",
         background: theme === "dark" ? "#222" : "#eee",
         color: theme === "dark" ? "#fff" : "#000",
       }}
     >
-      {/* Title */}
-      <div style={{ fontWeight: "bold", fontSize: "24px", marginBottom: "8px" }}>
-        Web App
-      </div>
+      <div style={{ fontWeight: "bold", fontSize: "24px", marginBottom: "8px" }}>Web App</div>
 
-      {/* Navigation */}
       <nav
         aria-label="Main navigation"
         style={{
@@ -53,21 +73,19 @@ export default function Header() {
           width: "100%",
         }}
       >
-        {/* Left side */}
         <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
           <span>Student No. 22284386</span>
-          <p>|</p>
-          <Link href="/">Tabs</Link>
-          <Link href="/pre-lab">Pre-lab Quest</Link>
-          <Link href="/escape-room">Escape Room</Link>
-          <Link href="/coding-races">Coding Races</Link>
+          <p>|</p>  {/* Savepage is used for cookies */}
+          <button onClick={() => savePage("/")}>Tabs</button>
+          <button onClick={() => savePage("/pre-lab")}>Pre-lab Quest</button>
+          <button onClick={() => savePage("/escape-room")}>Escape Room</button>
+          <button onClick={() => savePage("/coding-races")}>Coding Races</button>
+          <button onClick={() => savePage("/about")}>About</button>
         </div>
 
-        {/* Right side */}
+        
         <div style={{ display: "flex", alignItems: "center", gap: "15px" }}>
-          <Link href="/about">About</Link>
-
-          {/* Dark Mode Toggle */}
+          {/*Theme mode toggler */}
           <label style={{ display: "flex", alignItems: "center", gap: "5px" }}>
             <input
               type="checkbox"
@@ -77,7 +95,7 @@ export default function Header() {
             Dark Mode
           </label>
 
-          {/* Hamburger menu */}
+          {/* hamburger menu - animation/transition came from ChatGPT */}
           <div
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             style={{
